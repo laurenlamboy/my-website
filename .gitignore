@@ -1,0 +1,8 @@
+# mac system files
+.DS_Store
+
+# installed packages (vercel reinstalls these from package.json)
+node_modules/
+
+# local claude settings
+.claude/settings.local.json
