@@ -268,6 +268,67 @@ if (reelVideos.length && 'IntersectionObserver' in window) {
   reelVideos.forEach(v => reelIO.observe(v));
 }
 
+// ─── Photo page filters ───
+
+(function () {
+  const buttons = document.querySelectorAll('.photo-filter');
+  const items   = document.querySelectorAll('.masonry-item');
+  const count   = document.querySelector('.photo-count');
+  if (!buttons.length || !items.length) return;
+
+  // "Filter" dropdown: open/close
+  const menu   = document.querySelector('.photo-filters');
+  const toggle = document.querySelector('.photo-filter-toggle');
+  const setMenu = (open) => {
+    menu.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open);
+  };
+  if (menu && toggle) {
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMenu(!menu.classList.contains('open'));
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target)) setMenu(false);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      if (menu) setMenu(false);
+
+      buttons.forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on);
+      });
+
+      let shown = 0;
+      items.forEach(item => {
+        const match = filter === 'all' || item.dataset.cat === filter;
+        item.classList.toggle('is-hidden', !match);
+        if (match) {
+          // Quick staggered fade-in instead of the long page-load stagger
+          item.style.transitionDelay = Math.min(shown, 9) * 0.04 + 's';
+          item.classList.remove('in-view');
+          shown++;
+        }
+      });
+      if (count) count.textContent = shown;
+
+      // Re-measure row spans for photos that were hidden, then fade in
+      window.dispatchEvent(new Event('resize'));
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        items.forEach(item => {
+          if (!item.classList.contains('is-hidden')) item.classList.add('in-view');
+        });
+      }));
+    });
+  });
+})();
+
 // ─── Reduced motion ───
 
 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -298,22 +359,25 @@ if (masonryItems.length) {
   const lbNext  = lb.querySelector('.lightbox-next');
 
   const imgs = Array.from(masonryItems).map(i => i.querySelector('img'));
+  // Photos the lightbox steps through: only those shown by the current filter
+  let list = imgs;
   let idx = 0;
 
   const showImg = (n) => {
-    idx = (n + imgs.length) % imgs.length;
+    idx = (n + list.length) % list.length;
     lbImg.style.opacity = '0';
     setTimeout(() => {
-      lbImg.src     = imgs[idx].src;
-      lbImg.alt     = imgs[idx].alt || '';
+      lbImg.src     = list[idx].src;
+      lbImg.alt     = list[idx].alt || '';
       lbImg.style.opacity = '1';
     }, 160);
   };
 
   const openLb = (n) => {
-    idx = n;
-    lbImg.src   = imgs[idx].src;
-    lbImg.alt   = imgs[idx].alt || '';
+    list = imgs.filter(img => !img.closest('.masonry-item').classList.contains('is-hidden'));
+    idx = Math.max(0, list.indexOf(imgs[n]));
+    lbImg.src   = list[idx].src;
+    lbImg.alt   = list[idx].alt || '';
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
   };

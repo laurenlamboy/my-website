@@ -795,6 +795,100 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
 
 .masonry-item:hover img { transform: scale(1.03); }
 
+/* ─── Photo filters: "Filter" dropdown ─── */
+/* Keep the open Filter menu above the photo grid */
+.photo-page .page-meta { position: relative; z-index: 30; }
+
+/* Sits in the Portfolio / Works row, just left of the count */
+.page-meta-right {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+}
+
+/* Vertical version of the line above the Portfolio row (1px, gray-200) */
+.page-meta-divider {
+  align-self: center;
+  width: 1px;
+  height: 14px;
+  background: var(--gray-200);
+}
+
+.photo-filters {
+  position: relative;
+  z-index: 20;
+  display: inline-block;
+}
+
+.photo-filter-toggle,
+.photo-filter {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.photo-filter-toggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--white);
+}
+
+.photo-filter-arrow {
+  display: inline-block;
+  transition: transform 0.3s var(--ease);
+}
+
+.photo-filters.open .photo-filter-arrow { transform: rotate(180deg); }
+
+.photo-filter-list {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 180px;
+  padding: 18px 22px;
+  background: var(--black);
+  border: 1px solid var(--gray-200);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0s 0.25s;
+}
+
+.photo-filters.open .photo-filter-list {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.photo-filter {
+  color: var(--gray-600);
+  border-bottom: 1px solid transparent;
+  padding-bottom: 3px;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.photo-filter:hover { color: var(--white); }
+
+.photo-filter.is-active {
+  color: var(--white);
+  border-bottom-color: var(--white);
+}
+
+.masonry-item.is-hidden { display: none; }
+
 
 /* ═══════════════════════════════════════
    VIDEO PAGE
