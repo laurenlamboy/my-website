@@ -1172,6 +1172,12 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
   .goodie:hover .goodie-card { animation: none; }
 }
 
+/* Contact page on phones: the footer's Instagram/email icons repeat the
+   links right above them, so hide them there (desktop keeps them) */
+@media (max-width: 768px) {
+  .contact-page .footer-social { display: none; }
+}
+
 
 .mobile-br { display: none; }
 
