@@ -294,39 +294,55 @@ if (reelVideos.length && 'IntersectionObserver' in window) {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
   }
 
+  const applyFilter = (filter) => {
+    buttons.forEach(b => {
+      const on = b.dataset.filter === filter;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on);
+    });
+
+    let shown = 0;
+    items.forEach(item => {
+      const match = filter === 'all' || item.dataset.cat === filter;
+      item.classList.toggle('is-hidden', !match);
+      if (match) {
+        // Quick staggered fade-in instead of the long page-load stagger
+        item.style.transitionDelay = Math.min(shown, 9) * 0.04 + 's';
+        item.classList.remove('in-view');
+        shown++;
+      }
+    });
+    if (count) count.textContent = shown;
+
+    // Re-measure row spans for photos that were hidden, then fade in
+    window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      items.forEach(item => {
+        if (!item.classList.contains('is-hidden')) item.classList.add('in-view');
+      });
+    }));
+  };
+
   buttons.forEach(btn => {
     btn.addEventListener('click', () => {
       const filter = btn.dataset.filter;
       if (menu) setMenu(false);
+      applyFilter(filter);
 
-      buttons.forEach(b => {
-        const on = b === btn;
-        b.classList.toggle('is-active', on);
-        b.setAttribute('aria-pressed', on);
-      });
-
-      let shown = 0;
-      items.forEach(item => {
-        const match = filter === 'all' || item.dataset.cat === filter;
-        item.classList.toggle('is-hidden', !match);
-        if (match) {
-          // Quick staggered fade-in instead of the long page-load stagger
-          item.style.transitionDelay = Math.min(shown, 9) * 0.04 + 's';
-          item.classList.remove('in-view');
-          shown++;
-        }
-      });
-      if (count) count.textContent = shown;
-
-      // Re-measure row spans for photos that were hidden, then fade in
-      window.dispatchEvent(new Event('resize'));
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        items.forEach(item => {
-          if (!item.classList.contains('is-hidden')) item.classList.add('in-view');
-        });
-      }));
+      // Keep the address in sync, e.g. /photo?filter=live-music
+      const url = new URL(window.location.href);
+      if (filter === 'all') url.searchParams.delete('filter');
+      else url.searchParams.set('filter', filter);
+      history.replaceState(null, '', url);
     });
   });
+
+  // Open straight to a category from a link like /photo?filter=event
+  const fromLink = new URLSearchParams(window.location.search).get('filter');
+  if (fromLink && fromLink !== 'all' &&
+      Array.from(buttons).some(b => b.dataset.filter === fromLink)) {
+    applyFilter(fromLink);
+  }
 })();
 
 // ─── Reduced motion ───
