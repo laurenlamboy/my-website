@@ -55,7 +55,7 @@ if (ring) {
   };
   lerp();
 
-  const hoverTargets = 'a, button, .masonry-item, .video-item, .work-item, .hero-img';
+  const hoverTargets = 'a, button, .masonry-item, .video-item, .work-item, .hero-img, .goodie';
   document.querySelectorAll(hoverTargets).forEach(el => {
     el.addEventListener('mouseenter', () => ring.classList.add('expand'));
     el.addEventListener('mouseleave', () => ring.classList.remove('expand'));
@@ -356,4 +356,25 @@ if (masonryItems.length) {
       el.addEventListener('mouseleave', () => ring.classList.remove('expand'));
     });
   }
+}
+
+// ─── My goodies: camera fan (contact page) ───
+
+const goodies = document.querySelector('.goodies');
+if (goodies) {
+  const goodiesToggle = goodies.querySelector('.goodies-toggle');
+  const goodiesFan = goodies.querySelector('.goodies-fan');
+  // Live on <body> so the full-screen overlay isn't affected by the
+  // scroll-reveal transform on the contact column
+  document.body.appendChild(goodiesFan);
+
+  const setGoodies = (open) => {
+    goodies.classList.toggle('open', open);
+    goodiesFan.classList.toggle('open', open);
+    goodiesToggle.setAttribute('aria-expanded', open);
+  };
+  goodiesToggle.addEventListener('click', () => setGoodies(!goodiesFan.classList.contains('open')));
+  // Click anywhere (backdrop or a camera) to close
+  goodiesFan.addEventListener('click', () => setGoodies(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setGoodies(false); });
 }
