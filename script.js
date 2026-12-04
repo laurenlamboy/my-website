@@ -379,12 +379,24 @@ if (masonryItems.length) {
   let list = imgs;
   let idx = 0;
 
+  // The grid shows a lighter copy; show it straight away in the lightbox,
+  // then swap in the full-size original (data-full) once it has loaded.
+  const setLbImg = (img) => {
+    const full = img.dataset.full;
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt || '';
+    if (!full) return;
+    const hi = new Image();
+    hi.decoding = 'async';
+    hi.onload = () => { if (list[idx] === img) lbImg.src = full; };
+    hi.src = full;
+  };
+
   const showImg = (n) => {
     idx = (n + list.length) % list.length;
     lbImg.style.opacity = '0';
     setTimeout(() => {
-      lbImg.src     = list[idx].src;
-      lbImg.alt     = list[idx].alt || '';
+      setLbImg(list[idx]);
       lbImg.style.opacity = '1';
     }, 160);
   };
@@ -392,8 +404,7 @@ if (masonryItems.length) {
   const openLb = (n) => {
     list = imgs.filter(img => !img.closest('.masonry-item').classList.contains('is-hidden'));
     idx = Math.max(0, list.indexOf(imgs[n]));
-    lbImg.src   = list[idx].src;
-    lbImg.alt   = list[idx].alt || '';
+    setLbImg(list[idx]);
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
   };
