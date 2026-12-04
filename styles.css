@@ -1176,6 +1176,13 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
    links right above them, so hide them there (desktop keeps them) */
 @media (max-width: 768px) {
   .contact-page .footer-social { display: none; }
+
+  /* Elsewhere links: one per line */
+  .contact-social-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
 }
 
 
