@@ -933,6 +933,9 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
   column-gap: 48px;
 }
 
+/* Groups heading + photo; invisible to the desktop grid, used on mobile */
+.contact-intro { display: contents; }
+
 .contact-heading { grid-column: 1; grid-row: 1; }
 .contact-details { grid-column: 1; grid-row: 2; }
 
@@ -974,7 +977,8 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
 
 .contact-social-row {
   display: flex;
-  gap: 32px;
+  flex-wrap: wrap;
+  gap: 16px 32px;
 }
 
 .contact-social {
@@ -986,6 +990,7 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gray-600);
+  white-space: nowrap;
   transition: color 0.2s, gap 0.2s;
 }
 
@@ -1208,8 +1213,15 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
   .contact-photo,
   .contact-details { grid-column: 1; grid-row: auto; }
 
+  /* As wide as the heading text, so the photo centers under it */
+  .contact-intro {
+    display: grid;
+    width: fit-content;
+    max-width: 100%;
+  }
+
   .contact-photo {
-    justify-self: start;
+    justify-self: center;
     width: 160px;
     margin-bottom: 56px;
   }
