@@ -283,6 +283,10 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
   object-position: center 70%;
 }
 
+.work-grid .work-item:nth-child(2) img {
+  object-position: center 57%;
+}
+
 .work-grid .work-item:nth-child(3) img {
   object-position: 20% center;
 }
@@ -576,7 +580,7 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
 .work-label {
   position: absolute;
   bottom: 20px;
-  left: 20px;
+  right: 20px;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.15em;
@@ -592,6 +596,12 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
 .work-item:hover .work-label {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* First tile's photo is white, so its label is black */
+.work-grid .work-item:nth-child(1) .work-label {
+  color: var(--black);
+  border-color: rgba(0,0,0,0.4);
 }
 
 
@@ -912,6 +922,29 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
 
 .contact-details { display: flex; flex-direction: column; gap: 0; }
 
+/* Photo of Lauren: right of the heading on desktop, under it on mobile */
+.contact-page main {
+  display: grid;
+  /* Right column = width of the nav links (Home…Contact), and both sit
+     48px from the right edge, so the photo centers under the nav links */
+  grid-template-columns: minmax(0, 1fr) 332px;
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 48px;
+}
+
+.contact-heading { grid-column: 1; grid-row: 1; }
+.contact-details { grid-column: 1; grid-row: 2; }
+
+.contact-photo {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: center;
+  align-self: start;
+  width: 220px;
+  height: auto;
+}
+
 .contact-label {
   font-size: 11px;
   font-weight: 500;
@@ -1160,6 +1193,26 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
   .contact-page main { padding: 100px 24px 60px; }
 
   .masonry { grid-template-columns: 1fr; }
+}
+
+/* Contact photo stacks under the heading once the side-by-side layout
+   gets too narrow for the heading (starts a bit above the phone breakpoint) */
+@media (max-width: 860px) {
+  .contact-page main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  .contact-heading { margin-bottom: 40px; }
+
+  .contact-photo,
+  .contact-details { grid-column: 1; grid-row: auto; }
+
+  .contact-photo {
+    justify-self: start;
+    width: 160px;
+    margin-bottom: 56px;
+  }
 }
 
 @media (max-width: 480px) {
