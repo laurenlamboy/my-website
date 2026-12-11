@@ -276,6 +276,9 @@ if (reelVideos.length && 'IntersectionObserver' in window) {
   const count   = document.querySelector('.photo-count');
   if (!buttons.length || !items.length) return;
 
+  // Works count always matches the number of photos on the page
+  if (count) count.textContent = items.length;
+
   // "Filter" dropdown: open/close
   const menu   = document.querySelector('.photo-filters');
   const toggle = document.querySelector('.photo-filter-toggle');
