@@ -105,10 +105,11 @@ if ('IntersectionObserver' in window) {
       el.classList.add('reveal');
 
       // Stagger siblings in the same grid
+      // (Photo grid items get their delay when they scroll in, below,
+      // so photos far down the page don't wait seconds to appear.)
       const parent = el.parentElement;
       if (parent && (parent.classList.contains('work-grid') ||
-                     parent.classList.contains('video-grid') ||
-                     parent.classList.contains('masonry'))) {
+                     parent.classList.contains('video-grid'))) {
         const siblings = Array.from(parent.children);
         const idx = siblings.indexOf(el);
         if (idx > 0) el.style.transitionDelay = `${idx * 0.07}s`;
@@ -116,8 +117,15 @@ if ('IntersectionObserver' in window) {
     });
 
     const io = new IntersectionObserver((entries) => {
+      let batch = 0;
       entries.forEach(entry => {
         if (entry.isIntersecting) {
+          const el = entry.target;
+          // Photos arriving together fade in one after another,
+          // counted from this batch only (max ~0.3s wait)
+          if (el.classList.contains('masonry-item')) {
+            el.style.transitionDelay = Math.min(batch++, 4) * 0.07 + 's';
+          }
           entry.target.classList.add('in-view');
           io.unobserve(entry.target);
         }
@@ -131,8 +139,7 @@ if ('IntersectionObserver' in window) {
 // ─── Masonry row-span layout ───
 
 (function () {
-  const ROW_UNIT = 5; // px — matches the grid's row/column gap
-  const GAP = 5;
+  const GAP = 5; // px — matches the grid's column gap (rows are 1px)
 
   // Read the aspect ratio from the <img>'s width/height attributes so
   // the span can be set immediately, without waiting for the (possibly
@@ -147,7 +154,7 @@ if ('IntersectionObserver' in window) {
     const w = item.getBoundingClientRect().width;
     if (!w) return;
     const h = w * (size.h / size.w) + GAP;
-    item.style.gridRowEnd = 'span ' + Math.ceil(h / ROW_UNIT);
+    item.style.gridRowEnd = 'span ' + Math.round(h);
   }
 
   function initMasonry() {
@@ -181,32 +188,64 @@ if ('IntersectionObserver' in window) {
   }
 })();
 
-// ─── Photo grid — warm lazy images well before they enter view ───
-// Keeps loading="lazy" in the markup, but pre-fetches each file ~1000px
-// ahead of the viewport so it's cache-ready (no visible pop-in) by the
-// time the native lazy loader requests it.
+// ─── Photo grid — load photos ahead of the scroll, further when fast ───
+// Keeps loading="lazy" in the markup, then starts each photo early:
+// always ~1000px (about a screen) ahead, and when the visitor scrolls
+// quickly, as far as they'll travel in the next ~1.5s (up to ~5000px),
+// in whichever direction they're scrolling.
 
 (function () {
-  if (!('IntersectionObserver' in window)) return;
+  const pending = Array.from(document.querySelectorAll('.masonry-item img[loading="lazy"]'));
+  if (!pending.length) return;
 
-  const lazyImgs = document.querySelectorAll('.masonry-item img[loading="lazy"]');
-  if (!lazyImgs.length) return;
+  const BASE  = 1000;  // px always loaded ahead (and behind)
+  const MAX   = 5000;  // px cap for fast scrolling
+  const AHEAD = 1500;  // ms of travel to look ahead at current speed
 
-  const warmIO = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const img = entry.target;
-      const url = img.getAttribute('src');
-      if (url && !img.complete) {
-        const pre = new Image();
-        pre.decoding = 'async';
-        pre.src = url;
+  let lastY = window.scrollY, lastT = performance.now();
+  let speed = 0;       // px per ms, smoothed; + is down, − is up
+  let ticking = false;
+
+  function start(img) {
+    img.loading = 'eager'; // lets the browser fetch it right away
+  }
+
+  function check() {
+    ticking = false;
+    const now = performance.now(), y = window.scrollY;
+    const dt = Math.max(now - lastT, 1);
+    speed = speed * 0.6 + ((y - lastY) / dt) * 0.4;
+    lastY = y; lastT = now;
+
+    const extra = Math.min(Math.abs(speed) * AHEAD, MAX);
+    const below = BASE + (speed > 0 ? extra : 0);
+    const above = BASE + (speed < 0 ? extra : 0);
+    const vh = window.innerHeight;
+
+    for (let i = pending.length - 1; i >= 0; i--) {
+      const img = pending[i];
+      const item = img.closest('.masonry-item');
+      if (item.classList.contains('is-hidden')) continue;
+      const r = item.getBoundingClientRect();
+      if (r.top < vh + below && r.bottom > -above) {
+        start(img);
+        pending.splice(i, 1);
       }
-      obs.unobserve(img);
-    });
-  }, { rootMargin: '1000px 0px 1000px 0px' });
+    }
+    if (!pending.length) {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    }
+  }
 
-  lazyImgs.forEach(img => warmIO.observe(img));
+  function onScroll() {
+    if (!ticking) { ticking = true; requestAnimationFrame(check); }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  // Filters re-run the layout with a resize event, so they're covered too
+  onScroll();
 })();
 
 // ─── Video page — click to play/pause ───

@@ -780,17 +780,21 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
   grid-template-columns: repeat(3, 1fr);
   column-gap: 5px;
   row-gap: 0;
-  grid-auto-rows: 5px;
+  grid-auto-rows: 1px;
 }
 
 .masonry-item {
   overflow: hidden;
 }
 
+/* Each item spans its photo's height + 5px (whole pixels, set in
+   script.js). The photo fills all but the last 5px, so every vertical
+   gap is exactly 5px, the same as the column gap. */
 .masonry-item img {
   display: block;
   width: 100%;
-  height: auto;
+  height: calc(100% - 5px);
+  object-fit: cover;
 }
 
 .masonry-item:hover img { transform: scale(1.03); }
