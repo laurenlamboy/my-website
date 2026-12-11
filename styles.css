@@ -909,6 +909,8 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
 
 .video-item--vertical   { grid-column: span 2; }
 .video-item--horizontal { grid-column: span 3; }
+/* Featured video: its own row, centered (4 of 6 columns) */
+.video-item--featured   { grid-column: 2 / span 4; }
 
 .video-thumb {
   aspect-ratio: 16 / 9;
@@ -1297,6 +1299,7 @@ body.loaded .hero-cta      { animation: fadeUp 0.8s 0.75s var(--ease-out) both; 
     grid-template-columns: 1fr;
     gap: 52px;
   }
+  .video-item--featured { grid-column: span 3; }
 
   .work-grid {
     grid-template-columns: 1fr 1.5fr 1fr;
